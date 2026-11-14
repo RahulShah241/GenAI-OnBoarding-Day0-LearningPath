@@ -117,16 +117,23 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
             DEFAULT_EMPLOYEES, DEFAULT_PROJECTS, DEFAULT_PROFILES = [], [], []
 
     try:
-        # 1. Employees
-        emp_count = conn.execute("SELECT COUNT(*) FROM employees").fetchone()[0]
-        if emp_count == 0 and DEFAULT_EMPLOYEES:
+        # 1. Employees: Upsert all default employees
+        if DEFAULT_EMPLOYEES:
             for emp in DEFAULT_EMPLOYEES:
                 skills_str = json.dumps(emp.get("skills", []), ensure_ascii=False) if isinstance(emp.get("skills"), list) else "[]"
                 conn.execute("""
                     INSERT INTO employees (
                         employee_id, name, email, password, role, skills, experience, status, designation, department
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(employee_id) DO NOTHING
+                    ON CONFLICT(employee_id) DO UPDATE SET
+                        name=excluded.name,
+                        email=excluded.email,
+                        role=excluded.role,
+                        skills=excluded.skills,
+                        experience=excluded.experience,
+                        status=excluded.status,
+                        designation=excluded.designation,
+                        department=excluded.department
                 """, (
                     emp["employee_id"],
                     emp["name"],
@@ -140,11 +147,10 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
                     emp.get("department")
                 ))
             conn.commit()
-            logger.info("Seeded %d default employees into SQLite database", len(DEFAULT_EMPLOYEES))
+            logger.info("Upserted %d default employees into SQLite database", len(DEFAULT_EMPLOYEES))
 
-        # 2. Projects
-        proj_count = conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0]
-        if proj_count == 0 and DEFAULT_PROJECTS:
+        # 2. Projects: Upsert all default projects
+        if DEFAULT_PROJECTS:
             for proj in DEFAULT_PROJECTS:
                 conn.execute("""
                     INSERT INTO projects (
@@ -152,7 +158,19 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
                         project_overview, project_duration, required_roles, required_skills,
                         responsibilities, delivery_model, deployment_readiness_criteria, status
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(project_id) DO NOTHING
+                    ON CONFLICT(project_id) DO UPDATE SET
+                        project_name=excluded.project_name,
+                        domain=excluded.domain,
+                        business_unit=excluded.business_unit,
+                        project_type=excluded.project_type,
+                        project_overview=excluded.project_overview,
+                        project_duration=excluded.project_duration,
+                        required_roles=excluded.required_roles,
+                        required_skills=excluded.required_skills,
+                        responsibilities=excluded.responsibilities,
+                        delivery_model=excluded.delivery_model,
+                        deployment_readiness_criteria=excluded.deployment_readiness_criteria,
+                        status=excluded.status
                 """, (
                     proj["project_id"],
                     proj.get("project_name", ""),
@@ -169,11 +187,10 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
                     json.dumps(proj.get("status", {}), ensure_ascii=False),
                 ))
             conn.commit()
-            logger.info("Seeded %d default projects into SQLite database", len(DEFAULT_PROJECTS))
+            logger.info("Upserted %d default projects into SQLite database", len(DEFAULT_PROJECTS))
 
-        # 3. Employee Profiles
-        prof_count = conn.execute("SELECT COUNT(*) FROM employee_profiles").fetchone()[0]
-        if prof_count == 0 and DEFAULT_PROFILES:
+        # 3. Employee Profiles: Upsert all default profiles
+        if DEFAULT_PROFILES:
             for profile in DEFAULT_PROFILES:
                 emp_id = profile["employee_id"]
                 conn.execute("""
@@ -182,13 +199,26 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
                         extracted_skills, merged_skills, current_role_summary, soft_skills,
                         learning_interests, suggested_next_steps, name, email, experience
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(employee_id) DO NOTHING
+                    ON CONFLICT(employee_id) DO UPDATE SET
+                        overall_score=excluded.overall_score,
+                        readiness=excluded.readiness,
+                        tech_readiness=excluded.tech_readiness,
+                        domain_knowledge=excluded.domain_knowledge,
+                        extracted_skills=excluded.extracted_skills,
+                        merged_skills=excluded.merged_skills,
+                        current_role_summary=excluded.current_role_summary,
+                        soft_skills=excluded.soft_skills,
+                        learning_interests=excluded.learning_interests,
+                        suggested_next_steps=excluded.suggested_next_steps,
+                        name=excluded.name,
+                        email=excluded.email,
+                        experience=excluded.experience
                 """, (
                     emp_id,
                     profile.get("overall_score", 0.0),
                     profile.get("readiness", "Low"),
-                    profile.get("tech_readiness", 4.3 if emp_id == "E001" else 0.0),
-                    profile.get("domain_knowledge", 3.9 if emp_id == "E001" else 0.0),
+                    profile.get("tech_readiness", 4.3),
+                    profile.get("domain_knowledge", 3.9),
                     json.dumps(profile.get("extracted_skills", []), ensure_ascii=False),
                     json.dumps(profile.get("merged_skills", []), ensure_ascii=False),
                     profile.get("current_role_summary"),
@@ -200,18 +230,7 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
                     profile.get("experience", 0.0),
                 ))
             conn.commit()
-            logger.info("Seeded %d default profiles into SQLite database", len(DEFAULT_PROFILES))
-
-        # 4. Backfill any existing profiles with 0.0 tech_readiness/domain_knowledge from defaults
-        if DEFAULT_PROFILES:
-            for p in DEFAULT_PROFILES:
-                conn.execute("""
-                    UPDATE employee_profiles
-                    SET tech_readiness = CASE WHEN tech_readiness = 0.0 OR tech_readiness IS NULL THEN ? ELSE tech_readiness END,
-                        domain_knowledge = CASE WHEN domain_knowledge = 0.0 OR domain_knowledge IS NULL THEN ? ELSE domain_knowledge END
-                    WHERE employee_id = ?
-                """, (p.get("tech_readiness", 4.3), p.get("domain_knowledge", 3.9), p["employee_id"]))
-            conn.commit()
+            logger.info("Upserted %d default profiles into SQLite database", len(DEFAULT_PROFILES))
     finally:
         if close_conn:
             conn.close()
