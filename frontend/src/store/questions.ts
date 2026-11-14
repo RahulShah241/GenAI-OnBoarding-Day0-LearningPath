@@ -1,12 +1,23 @@
-export const Chat_bot_questions = {
-  // initial_greeting: [
-  //   {
-  //     question:
-  //       "Welcome! I’ll help understand your skills, experience, and work preferences so we can align you with the right roles, projects, and learning paths. You can answer freely in your own words — there are no right or wrong answers.",
-  //     example: "Sounds good. I’m happy to share my background and interests.",
-  //   },
-  // ],
+export interface ChatbotQuestionItem {
+  question: string;
+  example: string;
+}
 
+export type TopicName =
+  | "Role"
+  | "Skills"
+  | "Experience"
+  | "Communication"
+  | "Ownership"
+  | "Collaboration"
+  | "Problem-Solving"
+  | "Learning"
+  | "Workstyle"
+  | "Validation";
+
+export type ChatbotQuestionsMap = Record<string, ChatbotQuestionItem[]>;
+
+export const chatbotQuestions: ChatbotQuestionsMap = {
   Role: [
     {
       question: "Can you briefly describe your current role and the type of work you handle on a regular basis?",
@@ -147,3 +158,6 @@ export const Chat_bot_questions = {
     },
   ],
 };
+
+// Backwards-compatible alias for existing imports
+export const Chat_bot_questions = chatbotQuestions;

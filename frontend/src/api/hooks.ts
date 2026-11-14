@@ -40,7 +40,7 @@ export function useProjects() {
 export function useProjectsFull() {
   return useQuery<ProjectDescription[]>({
     queryKey: ["projects", "full"],
-    queryFn: () => authFetch(`${BASE}/projectsDescrition`).then((r) => checked<ProjectDescription[]>(r)),
+    queryFn: () => authFetch(`${BASE}/projects/details`).then((r) => checked<ProjectDescription[]>(r)),
     retry: 1,
     staleTime: 30_000,
   });

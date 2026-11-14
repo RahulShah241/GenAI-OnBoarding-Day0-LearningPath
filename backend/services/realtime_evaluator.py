@@ -28,7 +28,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 try:
-    from rag_evaluation.metrics import (
+    from evaluation.metrics import (
         answer_relevance,
         answer_relevancy,
         compute_rag_triad,
@@ -41,18 +41,32 @@ try:
         skill_coverage_score,
     )
 except ImportError:
-    from backend.rag_evaluation.metrics import (  # type: ignore
-        answer_relevance,
-        answer_relevancy,
-        compute_rag_triad,
-        compute_ragas_metrics,
-        context_precision,
-        context_recall,
-        context_relevance,
-        faithfulness,
-        schema_adherence,
-        skill_coverage_score,
-    )
+    try:
+        from rag_evaluation.metrics import (
+            answer_relevance,
+            answer_relevancy,
+            compute_rag_triad,
+            compute_ragas_metrics,
+            context_precision,
+            context_recall,
+            context_relevance,
+            faithfulness,
+            schema_adherence,
+            skill_coverage_score,
+        )
+    except ImportError:
+        from backend.evaluation.metrics import (  # type: ignore
+            answer_relevance,
+            answer_relevancy,
+            compute_rag_triad,
+            compute_ragas_metrics,
+            context_precision,
+            context_recall,
+            context_relevance,
+            faithfulness,
+            schema_adherence,
+            skill_coverage_score,
+        )
 
 
 def evaluate_course_recommendations_realtime(

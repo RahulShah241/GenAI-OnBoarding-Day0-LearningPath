@@ -16,5 +16,5 @@ COPY . .
 # Expose FastAPI port
 EXPOSE 8000
 
-# Initialize SQLite database & start Uvicorn server
-CMD ["sh", "-c", "python migrate_to_sqlite.py && uvicorn main:app --host 0.0.0.0 --port 8000"]
+# Start Uvicorn server (SQLite database is auto-initialized on startup via FastAPI lifespan)
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

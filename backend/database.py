@@ -21,10 +21,13 @@ DB_PATH: Path = DATA_DIR / "app.db"
 
 
 def get_db_connection() -> sqlite3.Connection:
-    """Create and return a SQLite database connection with row_factory set."""
+    """Create and return a SQLite database connection with row_factory and concurrency PRAGMAs set."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(DB_PATH))
+    conn = sqlite3.connect(str(DB_PATH), timeout=15.0)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
+    conn.execute("PRAGMA foreign_keys=ON;")
     return conn
 
 
@@ -121,6 +124,13 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
         if DEFAULT_EMPLOYEES:
             for emp in DEFAULT_EMPLOYEES:
                 skills_str = json.dumps(emp.get("skills", []), ensure_ascii=False) if isinstance(emp.get("skills"), list) else "[]"
+                pwd = emp.get("password", "")
+                if pwd and not (pwd.startswith("$2b$") or pwd.startswith("$2a$")):
+                    try:
+                        from auth.security import hash_password
+                        pwd = hash_password(pwd)
+                    except Exception:
+                        pass
                 conn.execute("""
                     INSERT INTO employees (
                         employee_id, name, email, password, role, skills, experience, status, designation, department
@@ -128,6 +138,7 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
                     ON CONFLICT(employee_id) DO UPDATE SET
                         name=excluded.name,
                         email=excluded.email,
+                        password=excluded.password,
                         role=excluded.role,
                         skills=excluded.skills,
                         experience=excluded.experience,
@@ -138,7 +149,7 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
                     emp["employee_id"],
                     emp["name"],
                     emp["email"],
-                    emp.get("password", ""),
+                    pwd,
                     emp["role"],
                     skills_str,
                     emp.get("experience", 0.0),
@@ -237,9 +248,7 @@ def seed_default_data(conn: Optional[sqlite3.Connection] = None) -> None:
 
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# EMPLOYEES REPOSITORY
-# ══════════════════════════════════════════════════════════════════════════════
+# Employees
 
 def _row_to_employee(row: sqlite3.Row) -> dict:
     d = dict(row)

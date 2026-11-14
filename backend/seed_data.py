@@ -48,7 +48,7 @@ DEFAULT_EMPLOYEES = [
         "status": "Bench",
         "designation": "AI/ML & NLP Engineer",
         "department": "AI Research Lab",
-        "password": "e003123"
+        "password": "$2b$12$9HvfzTyvYZYTDTTbL2BjqO7QiD/V08uE9s8VSvJoNLGZihPMrL1te"  # "e003123"
     },
     {
         "employee_id": "E004",
@@ -60,7 +60,7 @@ DEFAULT_EMPLOYEES = [
         "status": "Bench",
         "designation": "Cloud & DevOps Architect",
         "department": "Cloud & Infrastructure",
-        "password": "e004123"
+        "password": "$2b$12$9rT5YfkiG3zMzdVIr/j1ROqlKIa64sYgd6Q2AQ7sQy8egyBBWgqbG"  # "e004123"
     },
     {
         "employee_id": "E005",
@@ -72,7 +72,7 @@ DEFAULT_EMPLOYEES = [
         "status": "Bench",
         "designation": "Data Analytics & BI Engineer",
         "department": "Data Analytics",
-        "password": "e005123"
+        "password": "$2b$12$kRMiw5H.XJF/o1ufr1AZE.L5.70UULf8Q0vO1.7ds23bNARcPCQru"  # "e005123"
     },
     {
         "employee_id": "E006",
@@ -84,7 +84,7 @@ DEFAULT_EMPLOYEES = [
         "status": "Allocated",
         "designation": "Senior Full Stack Engineer",
         "department": "Digital Platforms",
-        "password": "e006123"
+        "password": "$2b$12$cueAvFR425qSBnrIGhjPheKIa0yEKfm902Jrzj4jXTjfFmvSYIf5a"  # "e006123"
     },
     {
         "employee_id": "E007",
@@ -96,7 +96,7 @@ DEFAULT_EMPLOYEES = [
         "status": "Bench",
         "designation": "Cyber Threat Analyst",
         "department": "Information Security",
-        "password": "e007123"
+        "password": "$2b$12$9Z/ShVb/OyAOVMo7ti8QGe/0w0eHKKTBr38CeliKlrfQOpF1DcjkW"  # "e007123"
     },
     {
         "employee_id": "E008",
@@ -108,7 +108,7 @@ DEFAULT_EMPLOYEES = [
         "status": "Bench",
         "designation": "IoT & Distributed Systems Engineer",
         "department": "Industrial IoT",
-        "password": "e008123"
+        "password": "$2b$12$cad8OlATOk1WYrbafHiOLetrS6jbfQhLGQ5OY6zjHh.Z3Lg4TNReW"  # "e008123"
     },
     {
         "employee_id": "HR001",

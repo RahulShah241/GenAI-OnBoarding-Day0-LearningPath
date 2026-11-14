@@ -41,5 +41,4 @@ services:
     restart: always
 
 volumes:
-  sqlite_data:
   redis_data:
