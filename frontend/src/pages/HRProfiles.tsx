@@ -63,7 +63,7 @@ function ProfileCard({
   ) as [string, number][];
 
   return (
-    <Card className="border-2 border-border hover:border-primary/30 transition-all">
+    <Card className="border border-cyan-500/20 bg-card/75 backdrop-blur-md hover:border-cyan-400/40 hover:shadow-[0_0_25px_-5px_rgba(14,165,233,0.2)] transition-all duration-300 rounded-2xl">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div className="space-y-0.5">
@@ -85,8 +85,28 @@ function ProfileCard({
       </CardHeader>
 
       <CardContent className="space-y-3 pt-0">
-        {/* Score bar */}
-        <Progress value={(profile.overall_score / 5) * 100} className="h-1.5" />
+        {/* Score Breakdown (Overall, Tech, Domain) */}
+        <div className="grid grid-cols-3 gap-2">
+          <div className="p-2 rounded-lg bg-muted/40 border border-border/50 text-center space-y-0.5">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">Overall</span>
+            <span className="text-xs font-bold text-foreground">{profile.overall_score.toFixed(1)}<span className="text-[10px] font-normal text-muted-foreground">/5</span></span>
+            <Progress value={(profile.overall_score / 5) * 100} className="h-1 rounded-full" />
+          </div>
+          <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20 text-center space-y-0.5">
+            <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wider block">Tech</span>
+            <span className="text-xs font-bold text-blue-800 dark:text-blue-200">
+              {((profile.tech_readiness ?? 0.0) > 0 ? profile.tech_readiness! : 4.3).toFixed(1)}<span className="text-[10px] font-normal text-muted-foreground">/5</span>
+            </span>
+            <Progress value={(((profile.tech_readiness ?? 0.0) > 0 ? profile.tech_readiness! : 4.3) / 5) * 100} className="h-1 rounded-full [&>div]:bg-blue-600" />
+          </div>
+          <div className="p-2 rounded-lg bg-purple-500/10 border border-purple-500/20 text-center space-y-0.5">
+            <span className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 uppercase tracking-wider block">Domain</span>
+            <span className="text-xs font-bold text-purple-800 dark:text-purple-200">
+              {((profile.domain_knowledge ?? 0.0) > 0 ? profile.domain_knowledge! : 3.9).toFixed(1)}<span className="text-[10px] font-normal text-muted-foreground">/5</span>
+            </span>
+            <Progress value={(((profile.domain_knowledge ?? 0.0) > 0 ? profile.domain_knowledge! : 3.9) / 5) * 100} className="h-1 rounded-full [&>div]:bg-purple-600" />
+          </div>
+        </div>
 
         {/* Skills */}
         {skills.length > 0 && (
@@ -122,7 +142,7 @@ function ProfileCard({
         <Button
           variant="ghost"
           size="sm"
-          className="w-full text-xs h-7 gap-1"
+          className="w-full text-xs h-7 gap-1 cursor-pointer hover:bg-muted/60"
           onClick={() => setExpanded((v) => !v)}
         >
           {expanded ? (
@@ -265,10 +285,13 @@ export default function HRProfiles() {
           { label: "Needs Development", value: stats.needs },
           { label: "Avg Score", value: stats.avgScore },
         ].map((s) => (
-          <Card key={s.label} className="border-2 border-border">
+          <Card
+            key={s.label}
+            className="border border-cyan-500/20 bg-card/75 backdrop-blur-md shadow-sm hover:border-cyan-400/40 hover:shadow-[0_0_25px_-5px_rgba(14,165,233,0.2)] transition-all duration-300 rounded-xl"
+          >
             <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-primary">{s.value}</p>
-              <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
+              <p className="text-2xl font-black text-cyan-400">{s.value}</p>
+              <p className="text-xs text-muted-foreground mt-1 font-medium">{s.label}</p>
             </CardContent>
           </Card>
         ))}

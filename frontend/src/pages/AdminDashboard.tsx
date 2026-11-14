@@ -295,26 +295,30 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-4 gap-4">
         {[
           { label: "Total Users", value: stats.total, color: "text-foreground" },
-          { label: "Admins", value: stats.admins, color: "text-destructive" },
-          { label: "HR", value: stats.hr, color: "text-blue-600" },
-          { label: "Employees", value: stats.employees, color: "text-green-600" },
+          { label: "Admins", value: stats.admins, color: "text-rose-400" },
+          { label: "HR", value: stats.hr, color: "text-cyan-400" },
+          { label: "Employees", value: stats.employees, color: "text-emerald-400" },
         ].map((s) => (
-          <Card key={s.label} className="border-2 border-border">
+          <Card
+            key={s.label}
+            className="border border-cyan-500/20 bg-card/75 backdrop-blur-md hover:border-cyan-400/40 hover:shadow-[0_0_25px_-5px_rgba(14,165,233,0.2)] transition-all duration-300"
+          >
             <CardContent className="p-4 text-center">
-              <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
-              <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
+              <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
+              <p className="text-xs text-muted-foreground mt-1 font-medium">{s.label}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
       {/* Main table */}
-      <Card className="border-2 border-border shadow-md">
-        <CardHeader className="flex flex-row items-center justify-between border-b-2 border-border">
-          <CardTitle className="text-2xl flex items-center gap-2">
-            <Users className="w-5 h-5" /> User Management
+      <Card className="border border-cyan-500/20 bg-card/75 backdrop-blur-md shadow-xl rounded-2xl overflow-hidden">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-border/80 bg-muted/20 px-6 py-4">
+          <CardTitle className="text-xl font-bold flex items-center gap-2">
+            <Users className="w-5 h-5 text-cyan-400" />
+            <span>User Management Core</span>
           </CardTitle>
-          <Button onClick={() => setDialogOpen(true)} className="flex items-center gap-2">
+          <Button onClick={() => setDialogOpen(true)} className="flex items-center gap-2 cursor-pointer bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium shadow-[0_0_15px_rgba(14,165,233,0.3)]">
             <UserPlus className="w-4 h-4" /> Add User
           </Button>
         </CardHeader>

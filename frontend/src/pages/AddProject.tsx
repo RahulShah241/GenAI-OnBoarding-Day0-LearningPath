@@ -105,7 +105,7 @@ export default function AddProject() {
         <p className="text-muted-foreground text-sm mt-1">Fill in the details below. All fields marked * are required.</p>
       </div>
 
-      <Card className="border-2 border-border">
+      <Card className="border border-cyan-500/20 bg-card/75 backdrop-blur-md shadow-xl rounded-2xl overflow-hidden">
         <CardContent className="p-6">
           <form onSubmit={handleSubmit} className="space-y-8">
 

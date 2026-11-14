@@ -49,9 +49,9 @@ def main() -> None:
     print(f"Frontend Dir  : {FRONTEND_DIR}")
     print("=" * 65)
 
-    # 1. Database Initialization / Migration
+    # 1. Database Initialization
     print("\n[DB] Initialising SQLite database...")
-    subprocess.run([py_bin, "migrate_to_sqlite.py"], cwd=BACKEND_DIR, check=False)
+    subprocess.run([py_bin, "-c", "from database import init_db; init_db()"], cwd=BACKEND_DIR, check=False)
 
     processes: list[subprocess.Popen] = []
     try:

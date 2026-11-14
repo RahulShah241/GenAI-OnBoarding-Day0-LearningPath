@@ -47,6 +47,8 @@ def generate_profile(response_data: dict, base_employee: Optional[dict] = None) 
         "problem_solving": [],
         "ownership": [],
     }
+    tech_topic_scores: list[float] = []
+    domain_topic_scores: list[float] = []
     all_scores: list[float] = []
     completed_topics: list[str] = []
 
@@ -61,10 +63,14 @@ def generate_profile(response_data: dict, base_employee: Optional[dict] = None) 
 
         if topic == "Role":
             role_answers.append(answer)
+            domain_topic_scores.append(score_val)
         elif topic == "Skills":
             skills_answers.append(answer)
+            tech_topic_scores.append(score_val)
         elif topic == "Experience":
             experience_answers.append(answer)
+            tech_topic_scores.append(score_val)
+            domain_topic_scores.append(score_val)
         elif topic == "Learning":
             learning_answers.append(answer)
         elif topic == "Workstyle":
@@ -75,6 +81,7 @@ def generate_profile(response_data: dict, base_employee: Optional[dict] = None) 
             soft_topic_scores["collaboration"].append(score_val)
         elif topic.lower() in ("problem-solving", "problem solving"):
             soft_topic_scores["problem_solving"].append(score_val)
+            tech_topic_scores.append(score_val)
         elif topic.lower() == "ownership":
             soft_topic_scores["ownership"].append(score_val)
 
@@ -116,6 +123,21 @@ def generate_profile(response_data: dict, base_employee: Optional[dict] = None) 
     else:
         readiness = "Needs Development"
 
+    # ── Tech readiness & Domain knowledge ──────────────────────────────────────
+    if tech_topic_scores:
+        tech_readiness = round(sum(tech_topic_scores) / len(tech_topic_scores), 2)
+    elif merged_skills:
+        tech_readiness = round(min(5.0, 2.5 + len(merged_skills) * 0.2), 2)
+    else:
+        tech_readiness = overall
+
+    if domain_topic_scores:
+        domain_knowledge = round(sum(domain_topic_scores) / len(domain_topic_scores), 2)
+    elif years is not None:
+        domain_knowledge = round(min(5.0, 2.5 + float(years) * 0.5), 2)
+    else:
+        domain_knowledge = overall
+
     return {
         "employee_id": employee_id,
         "email": email,
@@ -125,7 +147,7 @@ def generate_profile(response_data: dict, base_employee: Optional[dict] = None) 
         "experience_summary": experience_answers[0] if experience_answers else None,
         "years_of_experience": years,
         "extracted_skills": extracted_skills,
-        "merged_skills": merged_skills,   # used to update employees.json
+        "merged_skills": merged_skills,   # used to update employees in SQLite
         "soft_skills": {
             "communication": _avg(soft_topic_scores["communication"]),
             "collaboration": _avg(soft_topic_scores["collaboration"]),
@@ -139,6 +161,8 @@ def generate_profile(response_data: dict, base_employee: Optional[dict] = None) 
         },
         "overall_score": overall,
         "readiness": readiness,
+        "tech_readiness": tech_readiness,
+        "domain_knowledge": domain_knowledge,
         "profile_version": response_data.get("profile_version", 1),
         "completed_topics": completed_topics,
         "submitted_at": datetime.now(timezone.utc).isoformat(),

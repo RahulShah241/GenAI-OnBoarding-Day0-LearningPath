@@ -38,7 +38,7 @@ export function AppBreadcrumb() {
   });
 
   return (
-    <Breadcrumb className="px-8 py-3 bg-card border-b-2 border-border">
+    <Breadcrumb className="px-8 py-2.5 bg-card/60 backdrop-blur-md border-b border-border/70 shadow-sm">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>

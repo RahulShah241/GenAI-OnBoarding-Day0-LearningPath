@@ -271,6 +271,131 @@ def schema_adherence(
     return round(passed_checks / total_checks, 4) if total_checks > 0 else 1.0
 
 
+# ══════════════════════════════════════════════════════════════════════════════
+# THE 4 MAJOR RAGAS METRICS
+# ══════════════════════════════════════════════════════════════════════════════
+
+def context_precision(
+    query: str,
+    retrieved_contexts: List[str],
+    ground_truth: List[str] | None = None,
+) -> float:
+    """
+    RAGAS Metric 1/4: Context Precision.
+    Assesses how relevant the retrieved chunks are to the query.
+    Evaluates signal-to-noise ratio in retrieval ranking (higher when top chunks are relevant).
+    Score: 0.0 to 1.0 (1.0 = all retrieved chunks are highly relevant to query/ground truth).
+    """
+    if not retrieved_contexts:
+        return 0.0
+
+    query_tokens = _tokenize(query)
+    target_tokens: Set[str] = set()
+    if ground_truth:
+        for item in ground_truth:
+            target_tokens.update(_tokenize(str(item)))
+
+    eval_tokens = query_tokens.union(target_tokens)
+    if not eval_tokens:
+        return 1.0
+
+    precisions_at_k: List[float] = []
+    relevant_count = 0
+
+    for k, ctx in enumerate(retrieved_contexts, start=1):
+        ctx_lower = ctx.lower()
+        matched = sum(1 for tok in eval_tokens if tok in ctx_lower)
+        is_relevant = (matched / max(1, len(eval_tokens)) >= 0.12) or (matched >= 2)
+        if is_relevant:
+            relevant_count += 1
+            precisions_at_k.append(relevant_count / k)
+        else:
+            precisions_at_k.append(relevant_count / k)
+
+    if not precisions_at_k or relevant_count == 0:
+        return 0.0
+
+    return round(min(1.0, max(0.0, sum(precisions_at_k) / len(precisions_at_k))), 4)
+
+
+def context_recall(
+    ground_truth_skills_or_facts: List[str],
+    retrieved_contexts: List[str],
+) -> float:
+    """
+    RAGAS Metric 2/4: Context Recall.
+    Determines whether all necessary information was retrieved.
+    Evaluates what fraction of ground truth target skills / expected requirements are present.
+    Score: 0.0 to 1.0 (1.0 = 100% of necessary requirements captured in context).
+    """
+    if not ground_truth_skills_or_facts:
+        return 1.0
+
+    if not retrieved_contexts:
+        return 0.0
+
+    combined_context = " ".join(retrieved_contexts).lower()
+    covered = 0
+
+    for fact in ground_truth_skills_or_facts:
+        fact_clean = str(fact).strip().lower()
+        if not fact_clean:
+            continue
+        parts = [p.strip() for p in re.split(r"[/,&]", fact_clean) if p.strip()]
+        if any(p in combined_context for p in parts) or fact_clean in combined_context:
+            covered += 1
+
+    return round(min(1.0, max(0.0, covered / len(ground_truth_skills_or_facts))), 4)
+
+
+def answer_relevancy(
+    query: str,
+    generated_response: Any,
+    target_skills: List[str] | None = None,
+) -> float:
+    """
+    RAGAS Metric 3/4: Answer Relevancy.
+    Measures how closely the generated response matches the user's query intent.
+    Evaluates query term alignment and whether target goals/skills are addressed.
+    Score: 0.0 to 1.0.
+    """
+    return answer_relevance(query, generated_response, target_skills)
+
+
+def compute_ragas_metrics(
+    query: str,
+    retrieved_contexts: List[str],
+    generated_response: Any,
+    ground_truth: List[str] | None = None,
+    weights: Tuple[float, float, float, float] = (0.30, 0.35, 0.15, 0.20),
+) -> Dict[str, Any]:
+    """
+    Computes the 4 Major RAGAS Metrics:
+      1. Answer Relevancy: Measures how closely the generated response matches the user's query intent.
+      2. Faithfulness: Evaluates whether the response stays true to the retrieved evidence.
+      3. Context Precision: Assesses how relevant the retrieved chunks are to the query.
+      4. Context Recall: Determines whether all necessary information was retrieved.
+
+    Returns dictionary containing individual 0-1 scores, composite ragas_score, and pass status.
+    """
+    ans_rel = answer_relevancy(query, generated_response, ground_truth)
+    faith = faithfulness(generated_response, retrieved_contexts)
+    ctx_prec = context_precision(query, retrieved_contexts, ground_truth)
+    ctx_rec = context_recall(ground_truth or [], retrieved_contexts)
+
+    w_ans, w_fth, w_pre, w_rec = weights
+    ragas_score = round(w_ans * ans_rel + w_fth * faith + w_pre * ctx_prec + w_rec * ctx_rec, 4)
+
+    return {
+        "answer_relevancy": ans_rel,
+        "faithfulness": faith,
+        "context_precision": ctx_prec,
+        "context_recall": ctx_rec,
+        "ragas_score": ragas_score,
+        "passed": bool(ragas_score >= 0.70 and faith >= 0.60),
+    }
+
+
 def compute_rag_triad(
     query: str,
     retrieved_contexts: List[str],
@@ -280,15 +405,17 @@ def compute_rag_triad(
 ) -> Dict[str, Any]:
     """
     Computes standard RAG Triad scores:
-      1. Context Relevance (Query <-> Context)
+      1. Context Relevance / Precision (Query <-> Context)
       2. Faithfulness / Groundedness (Context <-> Generation)
       3. Answer Relevance (Query <-> Generation)
 
-    Returns dictionary containing individual scores and weighted composite.
+    Returns dictionary containing individual scores, 4-major metrics, and weighted composite.
     """
     c_rel = context_relevance(query, retrieved_contexts)
     faith = faithfulness(generated_response, retrieved_contexts)
     a_rel = answer_relevance(query, generated_response, target_skills)
+    c_prec = context_precision(query, retrieved_contexts, target_skills)
+    c_rec = context_recall(target_skills or [], retrieved_contexts)
 
     w_ctx, w_fth, w_ans = weights
     composite = round(w_ctx * c_rel + w_fth * faith + w_ans * a_rel, 4)
@@ -297,6 +424,9 @@ def compute_rag_triad(
         "context_relevance": c_rel,
         "faithfulness": faith,
         "answer_relevance": a_rel,
+        "context_precision": c_prec,
+        "context_recall": c_rec,
+        "answer_relevancy": a_rel,
         "composite_rag_score": composite,
         "passed": bool(composite >= 0.65 and faith >= 0.50),
     }

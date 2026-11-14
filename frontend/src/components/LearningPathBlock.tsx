@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import RAGEvaluationCard from "@/components/RAGEvaluationCard";
 
 interface LearningPathBlockProps {
   projectId: string;
@@ -127,9 +128,9 @@ export default function LearningPathBlock({
     selectedTierIndex === "all" ? tiers : [tiers[selectedTierIndex]].filter(Boolean);
 
   return (
-    <div className="rounded-xl border border-primary/20 bg-gradient-to-b from-primary/[0.03] to-transparent shadow-sm my-4 overflow-hidden transition-all">
+    <div className="rounded-2xl border border-cyan-500/25 bg-card/75 backdrop-blur-md shadow-lg my-4 overflow-hidden transition-all">
       {/* ── Header ────────────────────────────────────────────────────────── */}
-      <div className="p-4 sm:p-5 border-b border-border/50 bg-card/60 backdrop-blur-sm">
+      <div className="p-4 sm:p-5 border-b border-border/80 bg-muted/20">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -185,12 +186,21 @@ export default function LearningPathBlock({
           </div>
         )}
 
+        {/* Live Real-Time RAG & CAG Quality Audit Card */}
+        {isExpanded && data.evaluation && (
+          <RAGEvaluationCard
+            evaluation={data.evaluation}
+            targetTitle="AI Learning Path"
+            defaultExpanded={false}
+          />
+        )}
+
         {/* Tier Filter Tabs */}
         {isExpanded && tiers.length > 1 && (
           <div className="flex items-center gap-1.5 mt-4 overflow-x-auto pb-1 scrollbar-none">
             <button
               onClick={() => setSelectedTierIndex("all")}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-all shrink-0 ${
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-all shrink-0 cursor-pointer ${
                 selectedTierIndex === "all"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"
@@ -206,7 +216,7 @@ export default function LearningPathBlock({
                 <button
                   key={idx}
                   onClick={() => setSelectedTierIndex(idx)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-all shrink-0 flex items-center gap-1.5 ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
                     isSelected
                       ? "bg-primary text-primary-foreground shadow-sm"
                       : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"
@@ -368,7 +378,7 @@ export default function LearningPathBlock({
                           <button
                             type="button"
                             onClick={() => toggleTask(actualIndex)}
-                            className="mt-0.5 text-primary hover:text-primary/80 transition-colors"
+                            className="mt-0.5 text-primary hover:text-primary/80 transition-colors cursor-pointer"
                             title={isTaskDone ? "Mark incomplete" : "Mark completed"}
                           >
                             {isTaskDone ? (
@@ -395,14 +405,15 @@ export default function LearningPathBlock({
 
                         <Badge
                           variant={isTaskDone ? "default" : "outline"}
-                          className={`text-[10px] font-medium shrink-0 cursor-pointer ${
+                          className={`text-[10px] font-medium shrink-0 cursor-pointer flex items-center gap-1 ${
                             isTaskDone
                               ? "bg-emerald-600 text-white hover:bg-emerald-700"
                               : "text-muted-foreground border-border hover:bg-muted"
                           }`}
                           onClick={() => toggleTask(actualIndex)}
                         >
-                          {isTaskDone ? "Completed ✓" : "Mark Done"}
+                          {isTaskDone && <Check className="w-3 h-3 text-white" />}
+                          <span>{isTaskDone ? "Completed" : "Mark Done"}</span>
                         </Badge>
                       </div>
                     )}

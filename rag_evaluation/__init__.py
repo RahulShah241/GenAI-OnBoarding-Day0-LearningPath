@@ -1,37 +1,37 @@
 """
 rag_evaluation package
 ──────────────────────
-Comprehensive RAG (Retrieval-Augmented Generation) Evaluation Suite for TalentForge AI.
-
-Evaluates:
-  • Context Retrieval Relevance (Query <-> Retrieved Project/Employee Context)
-  • Faithfulness / Groundedness (Retrieved Context <-> Generated Output)
-  • Answer Relevance (Query / Skill Gap <-> Generated Recommendations/Learning Paths)
-  • Candidate Retrieval IR Metrics (Precision@K, Recall@K, Hit Rate, MRR)
-  • Schema & Structural Adherence
+Comprehensive RAG Evaluation Suite for TalentForge AI based on the 4 Major Metrics:
+  • Answer Relevancy
+  • Faithfulness
+  • Context Precision
+  • Context Recall
 """
 
 from .metrics import (
     context_relevance,
     faithfulness,
     answer_relevance,
+    answer_relevancy,
+    context_precision,
+    context_recall,
     skill_coverage_score,
     retrieval_metrics,
     schema_adherence,
     compute_rag_triad,
+    compute_ragas_metrics,
 )
-from .evaluator import RAGEvaluator, EvaluationResult
-from .dataset import BENCHMARK_DATASET
 
 __all__ = [
     "context_relevance",
     "faithfulness",
     "answer_relevance",
+    "answer_relevancy",
+    "context_precision",
+    "context_recall",
     "skill_coverage_score",
     "retrieval_metrics",
     "schema_adherence",
     "compute_rag_triad",
-    "RAGEvaluator",
-    "EvaluationResult",
-    "BENCHMARK_DATASET",
+    "compute_ragas_metrics",
 ]

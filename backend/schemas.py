@@ -176,6 +176,8 @@ class EmployeeProfile(BaseModel):
     # Assessment quality
     overall_score: float = 0.0
     readiness: str = "Needs Development"   # High | Moderate | Needs Development
+    tech_readiness: float = 0.0
+    domain_knowledge: float = 0.0
 
     # Metadata
     profile_version: int = 1

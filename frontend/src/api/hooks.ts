@@ -206,6 +206,58 @@ export function useUpdateUser() {
   });
 }
 
+// ─── Real-Time RAG & CAG Evaluation Types ─────────────────────────────────────
+
+export interface MajorMetricItem {
+  name: string;
+  score: number;
+  description: string;
+}
+
+export interface MajorRAGASMetrics {
+  answer_relevancy: MajorMetricItem;
+  faithfulness: MajorMetricItem;
+  context_precision: MajorMetricItem;
+  context_recall: MajorMetricItem;
+}
+
+export interface RAGTriadScores {
+  context_relevance: number;
+  faithfulness: number;
+  answer_relevance: number;
+  triad_composite: number;
+  context_precision?: number;
+  context_recall?: number;
+  answer_relevancy?: number;
+}
+
+export interface RAGEvaluationMetrics {
+  skill_coverage: number;
+  schema_adherence: number;
+  total_gap_skills?: number;
+  covered_skills?: string[];
+  uncovered_skills?: string[];
+  practical_demo_coverage?: number;
+  total_tiers?: number;
+  hallucination_detected?: boolean;
+}
+
+export interface RAGEvaluationDetails {
+  evaluated_at: string;
+  source: "cag_cache_hit" | "llm_generation" | string;
+  latency_ms: number;
+  tokens_saved: number;
+  cost_saved_usd: number;
+  composite_score: number;
+  ragas_score?: number;
+  grade: "Excellent" | "Good" | "Needs Improvement" | string;
+  passed: boolean;
+  major_metrics?: MajorRAGASMetrics;
+  rag_triad: RAGTriadScores;
+  metrics: RAGEvaluationMetrics;
+  insights: string[];
+}
+
 // ─── Project Recommended Courses (LLM) ────────────────────────────────────────
 
 export interface RecommendedCourse {
@@ -213,6 +265,16 @@ export interface RecommendedCourse {
   course_title: string;
   url: string;
   platform: string;
+  pricing?: "Free" | "Paid" | "Free / Freemium" | string;
+  type?: "YouTube Playlist" | "Full Video Course" | "Specialization" | "Interactive Tutorial" | string;
+  description?: string;
+}
+
+export interface RecommendedCoursesResponse {
+  project_id: string;
+  gap_skills: string[];
+  recommended_courses: RecommendedCourse[];
+  evaluation?: RAGEvaluationDetails;
 }
 
 export function useProjectRecommendedCourses(
@@ -224,19 +286,11 @@ export function useProjectRecommendedCourses(
       ? `?missing_skills=${encodeURIComponent(missingSkills.join(","))}`
       : "";
 
-  return useQuery<{
-    project_id: string;
-    gap_skills: string[];
-    recommended_courses: RecommendedCourse[];
-  }>({
+  return useQuery<RecommendedCoursesResponse>({
     queryKey: ["project-courses", projectId, missingSkills?.join(",")],
     queryFn: () =>
       authFetch(`${BASE}/projects/${projectId}/recommended-courses${queryStr}`).then((r) =>
-        checked<{
-          project_id: string;
-          gap_skills: string[];
-          recommended_courses: RecommendedCourse[];
-        }>(r)
+        checked<RecommendedCoursesResponse>(r)
       ),
     enabled: !!projectId && (missingSkills === undefined || missingSkills.length > 0),
     staleTime: 5 * 60 * 1000,
@@ -268,6 +322,8 @@ export interface LearningPathResponse {
   project_name?: string;
   tutor_summary?: string;
   learning_tiers?: LearningTier[];
+  evaluation?: RAGEvaluationDetails;
+  cag_cached?: boolean;
 }
 
 export function useProjectLearningPath(projectId: string | undefined) {

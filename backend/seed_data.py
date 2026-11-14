@@ -356,6 +356,8 @@ DEFAULT_PROFILES = [
         ],
         "overall_score": 4.08,
         "readiness": "Moderate",
+        "tech_readiness": 4.3,
+        "domain_knowledge": 3.9,
         "experience": 2.0
     }
 ]

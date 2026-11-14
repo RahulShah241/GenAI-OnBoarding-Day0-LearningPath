@@ -43,7 +43,7 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\activate  # Windows
 pip install -r requirements.txt
-python migrate_to_sqlite.py  # SQLite DB Setup
+python -c "from database import init_db; init_db()"  # SQLite DB Setup (auto-runs on start)
 python -m uvicorn main:app --reload --port 8000
 ```
 

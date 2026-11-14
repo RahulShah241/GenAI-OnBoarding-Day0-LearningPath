@@ -35,11 +35,18 @@ export default function HRDashboard() {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-muted">
-      <header className="px-8 py-6 bg-card border-b-2 border-border shadow-sm">
+    <div className="flex flex-col h-full bg-transparent">
+      <header className="px-8 py-6 bg-card/75 backdrop-blur-md border-b border-border/80 shadow-sm">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-2xl font-bold tracking-tight">HR Dashboard</h1>
-          <p className="text-muted-foreground text-sm mt-1">Manage projects, employees and deployment readiness</p>
+          <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
+            <span>HR Operations Control</span>
+            <span className="text-xs px-2 py-0.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold tracking-wider">
+              REAL-TIME
+            </span>
+          </h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Manage projects, employee allocations, and AI deployment readiness
+          </p>
         </div>
       </header>
 
@@ -49,10 +56,13 @@ export default function HRDashboard() {
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {stats.map((s) => (
-              <Card key={s.label} className="border-2 border-border">
+              <Card
+                key={s.label}
+                className="border border-cyan-500/20 bg-card/75 backdrop-blur-md shadow-sm hover:border-cyan-400/40 hover:shadow-[0_0_25px_-5px_rgba(14,165,233,0.2)] transition-all duration-300"
+              >
                 <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold text-primary">{s.value}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
+                  <p className="text-2xl font-black text-cyan-400">{s.value}</p>
+                  <p className="text-xs text-muted-foreground mt-1 font-medium">{s.label}</p>
                 </CardContent>
               </Card>
             ))}
@@ -73,8 +83,8 @@ export default function HRDashboard() {
         </div>
       </main>
 
-      <footer className="px-8 py-4 border-t-2 border-border bg-card">
-        <p className="text-xs text-muted-foreground text-center">© 2026 HR Management System</p>
+      <footer className="px-8 py-4 border-t border-border/80 bg-card/75 backdrop-blur-md">
+        <p className="text-xs text-muted-foreground text-center">© 2026 TalentForge AI · Neural Workforce Management</p>
       </footer>
     </div>
   );

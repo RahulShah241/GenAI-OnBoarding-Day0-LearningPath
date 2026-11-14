@@ -20,6 +20,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import {
   Bot, User, Circle, Send, RotateCcw,
   AlertTriangle, CheckCircle2, Brain, Loader2,
+  Sparkles, XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -106,7 +107,7 @@ function buildHistoryMessages(
       const done = topicFullyAnswered(r.topic, answeredQs);
       msgs.push({
         from: "bot",
-        text: done ? `📌 ${r.topic} ✅` : `📌 ${r.topic}`,
+        text: done ? `${r.topic} — Completed` : `Section: ${r.topic}`,
         type: done ? "success" : "info",
       });
     }
@@ -165,7 +166,7 @@ export default function EmployeeChatbot() {
 
       const header: Message = {
         from: "bot",
-        text: `📌 ${topic} (${validQIdx + 1} of ${qs.length})\nPlease share your response below to add or update details.`,
+        text: `Section: ${topic} (${validQIdx + 1} of ${qs.length})\nPlease share your response below to add or update details.`,
         type: "info",
       };
 
@@ -237,7 +238,7 @@ export default function EmployeeChatbot() {
             ...historyMsgs,
             {
               from: "bot",
-              text: "🎉 You have completed the full assessment! You can click any section from the side menu on the left to review or add more details anytime.",
+              text: "You have completed the full assessment! You can click any section from the side menu on the left to review or add more details anytime.",
               type: "success",
             },
           ]);
@@ -282,7 +283,7 @@ export default function EmployeeChatbot() {
           : 0;
         startTopicAt(pendingTopic, Math.max(idx, 0));
       } else {
-        push({ from: "bot", text: "👍 Okay, continuing with the current section." });
+        push({ from: "bot", text: "Okay, continuing with the current section." });
       }
       setAwaitingConfirm(false);
       setPendingTopic(null);
@@ -309,7 +310,7 @@ export default function EmployeeChatbot() {
         setRetryCount((c) => c + 1);
         push({
           from: "bot",
-          text: `⚠️ Score: ${result.final_score.toFixed(1)} / ${(result.min_score_required ?? 2.5).toFixed(1)} — answer is too brief.\n\n${result.feedback}\n\nPlease add more specific detail.`,
+          text: `Score: ${result.final_score.toFixed(1)} / ${(result.min_score_required ?? 2.5).toFixed(1)} — answer is too brief.\n\n${result.feedback}\n\nPlease add more specific detail.`,
           type: "warning",
         });
         setSubmitting(false);
@@ -343,7 +344,7 @@ export default function EmployeeChatbot() {
         setCompletedTopics((prev) => new Set([...prev, activeTopic]));
         push({
           from: "bot",
-          text: `✅ "${activeTopic}" section completed! Responses saved.`,
+          text: `"${activeTopic}" section completed! Responses saved.`,
           type: "success",
         });
 
@@ -354,14 +355,14 @@ export default function EmployeeChatbot() {
           // All done
           push({
             from: "bot",
-            text: "🎉 All sections completed! Profile and skill evaluation updated.",
+            text: "All sections completed! Profile and skill evaluation updated.",
             type: "success",
           });
           try {
             const { profile } = await finalizeProfile(user?.employee_id ?? "");
             push({
               from: "bot",
-              text: `✨ Profile ready!\n• Overall Score: ${profile.overall_score} / 5\n• Readiness: ${profile.readiness}\n• Skills: ${profile.extracted_skills.slice(0, 6).join(", ") || "—"}\n\nYou can click any section from the side menu to update details, or click 'View Matched Projects' above!`,
+              text: `Profile ready!\n• Overall Score: ${profile.overall_score} / 5\n• Readiness: ${profile.readiness}\n• Skills: ${profile.extracted_skills.slice(0, 6).join(", ") || "—"}\n\nYou can click any section from the side menu to update details, or click 'View Matched Projects' above!`,
               type: "success",
             });
             setProfileSnapshot({
@@ -377,7 +378,7 @@ export default function EmployeeChatbot() {
     } catch (err: any) {
       push({
         from: "bot",
-        text: `⚠️ Could not save: ${err?.message ?? "Connection error"}. Please try again.`,
+        text: `Could not save: ${err?.message ?? "Connection error"}. Please try again.`,
         type: "error",
       });
       toast.error(err?.message ?? "Save failed");
@@ -394,7 +395,7 @@ export default function EmployeeChatbot() {
       setAwaitingConfirm(true);
       push({
         from: "bot",
-        text: `⚠️ Unfinished questions in "${activeTopic}". Switch to "${topic}"? (Yes / No)`,
+        text: `Unfinished questions in "${activeTopic}". Switch to "${topic}"? (Yes / No)`,
         type: "warning",
       });
       return;
@@ -423,10 +424,10 @@ export default function EmployeeChatbot() {
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div className="flex h-[calc(100vh-64px)] bg-muted overflow-hidden">
+    <div className="flex h-[calc(100vh-64px)] bg-transparent overflow-hidden">
 
       {/* Sidebar */}
-      <aside className="w-64 bg-card border-r-2 border-border p-4 flex flex-col gap-3">
+      <aside className="w-64 bg-card/75 backdrop-blur-md border-r border-border/80 p-4 flex flex-col gap-3">
         <div>
           <h2 className="text-base font-semibold">Profile Sections</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -457,11 +458,11 @@ export default function EmployeeChatbot() {
                     key={topic}
                     onClick={() => handleTopicClick(topic)}
                     className={cn(
-                      "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-sm transition-colors",
+                      "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-sm transition-colors cursor-pointer",
                       active
                         ? "bg-primary/10 text-primary font-medium"
                         : done
-                        ? "text-green-700 hover:bg-green-50"
+                        ? "text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
@@ -469,7 +470,7 @@ export default function EmployeeChatbot() {
                       className={cn(
                         "h-2 w-2 flex-shrink-0",
                         done
-                          ? "fill-green-500 text-green-500"
+                          ? "fill-emerald-500 text-emerald-500"
                           : partial
                           ? "fill-amber-400 text-amber-400"
                           : active
@@ -478,7 +479,7 @@ export default function EmployeeChatbot() {
                       )}
                     />
                     <span className="flex-1 truncate">{topic}</span>
-                    {done && <CheckCircle2 className="h-3 w-3 text-green-500 flex-shrink-0" />}
+                    {done && <CheckCircle2 className="h-3 w-3 text-emerald-500 flex-shrink-0" />}
                     {partial && (
                       <span className="text-xs text-amber-500 flex-shrink-0">
                         {partialCount}/{totalCount}
@@ -521,7 +522,7 @@ export default function EmployeeChatbot() {
         )}
 
         {activeTopic && !loading && (
-          <Button variant="outline" size="sm" onClick={restartTopic} className="gap-2">
+          <Button variant="outline" size="sm" onClick={restartTopic} className="gap-2 cursor-pointer">
             <RotateCcw className="h-3.5 w-3.5" /> Restart Section
           </Button>
         )}
@@ -531,7 +532,7 @@ export default function EmployeeChatbot() {
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* Header */}
-        <div className="bg-card border-b-2 border-border px-6 py-4 flex items-center justify-between">
+        <div className="bg-card/75 backdrop-blur-md border-b border-border/80 px-6 py-4 flex items-center justify-between">
           <div>
             <h1 className="text-lg font-bold">AI Skill Assessment</h1>
             <p className="text-sm text-muted-foreground">
@@ -551,7 +552,7 @@ export default function EmployeeChatbot() {
                 variant="outline"
                 size="sm"
                 onClick={() => navigate("/employee/job-matches")}
-                className="gap-2 text-xs border-primary/40 text-primary hover:bg-primary/10 font-medium"
+                className="gap-2 text-xs border-primary/40 text-primary hover:bg-primary/10 font-medium cursor-pointer"
               >
                 View Matched Projects →
               </Button>
@@ -586,9 +587,9 @@ export default function EmployeeChatbot() {
                     <div
                       className={cn(
                         "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
-                        m.type === "warning" ? "bg-amber-100"
-                          : m.type === "success" ? "bg-green-100"
-                          : m.type === "error" ? "bg-red-100"
+                        m.type === "warning" ? "bg-amber-100 dark:bg-amber-950/50"
+                          : m.type === "success" ? "bg-emerald-100 dark:bg-emerald-950/50"
+                          : m.type === "error" ? "bg-rose-100 dark:bg-rose-950/50"
                           : m.type === "history" ? "bg-muted"
                           : "bg-primary/10"
                       )}
@@ -596,9 +597,9 @@ export default function EmployeeChatbot() {
                       <Bot
                         className={cn(
                           "h-4 w-4",
-                          m.type === "warning" ? "text-amber-600"
-                            : m.type === "success" ? "text-green-600"
-                            : m.type === "error" ? "text-red-500"
+                          m.type === "warning" ? "text-amber-600 dark:text-amber-400"
+                            : m.type === "success" ? "text-emerald-600 dark:text-emerald-400"
+                            : m.type === "error" ? "text-rose-500"
                             : m.type === "history" ? "text-muted-foreground"
                             : "text-primary"
                         )}
@@ -608,14 +609,14 @@ export default function EmployeeChatbot() {
 
                   <div
                     className={cn(
-                      "max-w-[78%] rounded-2xl px-4 py-2.5 text-sm",
+                      "max-w-[78%] rounded-2xl px-4 py-2.5 text-sm shadow-sm",
                       m.from === "bot"
                         ? m.type === "warning"
-                          ? "bg-amber-50 border border-amber-200 text-amber-900"
+                          ? "bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200"
                           : m.type === "success"
-                          ? "bg-green-50 border border-green-200 text-green-900"
+                          ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-900 dark:text-emerald-200"
                           : m.type === "error"
-                          ? "bg-red-50 border border-red-200 text-red-900"
+                          ? "bg-rose-500/10 border border-rose-500/30 text-rose-900 dark:text-rose-200"
                           : m.type === "history"
                           ? "bg-muted/60 border border-border/50 text-muted-foreground"
                           : "bg-card border border-border text-foreground"
@@ -624,13 +625,29 @@ export default function EmployeeChatbot() {
                         : "bg-primary text-primary-foreground"
                     )}
                   >
-                    <p className="whitespace-pre-wrap">{m.text}</p>
-                    {m.example && (
-                      <p className="mt-2 text-xs italic border-l-2 border-primary/40 pl-2 opacity-75">
-                        <span className="not-italic font-medium">Example: </span>
-                        {m.example}
-                      </p>
-                    )}
+                    <div className="flex items-start gap-2">
+                      {m.from === "bot" && m.type === "warning" && (
+                        <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                      )}
+                      {m.from === "bot" && m.type === "success" && (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                      )}
+                      {m.from === "bot" && m.type === "info" && (
+                        <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                      )}
+                      {m.from === "bot" && m.type === "error" && (
+                        <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                      )}
+                      <div className="flex-1">
+                        <p className="whitespace-pre-wrap">{m.text}</p>
+                        {m.example && (
+                          <p className="mt-2 text-xs italic border-l-2 border-primary/40 pl-2 opacity-75">
+                            <span className="not-italic font-medium">Example: </span>
+                            {m.example}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   {m.from === "user" && (
@@ -646,7 +663,7 @@ export default function EmployeeChatbot() {
         </ScrollArea>
 
         {/* Input bar */}
-        <div className="border-t-2 border-border p-4 bg-card">
+        <div className="border-t border-border/80 p-4 bg-card/75 backdrop-blur-md">
           <div className="flex gap-2 max-w-2xl mx-auto">
             <Input
               value={input}

@@ -23,15 +23,16 @@ import EmployeeJobMatches from "@/pages/EmployeeJobMatches";
 import EmployeeMatchSummaryDetail from "@/pages/EmployeeMatchSummaryDetail";
 import HRProjectSuggestions from "@/pages/HRProjectSuggestions";
 import NotFound from "@/pages/NotFound";
+import FuturisticBackground from "@/components/FuturisticBackground";
 
 const queryClient = new QueryClient();
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => (
-  <>
+  <div className="relative flex flex-col min-h-screen">
     <Navbar />
     <AppBreadcrumb />
-    <main className="min-h-[calc(100vh-64px)]">{children}</main>
-  </>
+    <main className="flex-1">{children}</main>
+  </div>
 );
 
 const App = () => (
@@ -40,9 +41,13 @@ const App = () => (
       <Toaster />
       <Sonner />
 
-      <BrowserRouter
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
+      {/* Global Futuristic Neural Dots Animated Background */}
+      <FuturisticBackground />
+
+      <div className="relative min-h-screen">
+        <BrowserRouter
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
         <Routes>
           {/* Redirect */}
           <Route path="/" element={<Navigate to="/login" replace />} />
@@ -177,7 +182,8 @@ const App = () => (
           {/* ================= 404 ================= */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
+        </BrowserRouter>
+      </div>
     </TooltipProvider>
   </QueryClientProvider>
 );

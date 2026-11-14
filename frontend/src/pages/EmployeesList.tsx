@@ -21,8 +21,8 @@ export default function EmployeeList() {
 
   return (
     <div className="p-8 max-w-6xl mx-auto space-y-6">
-      <Card className="border-2 border-border shadow-md">
-        <CardHeader className="border-b-2 border-border">
+      <Card className="border border-cyan-500/20 bg-card/75 backdrop-blur-md shadow-xl rounded-2xl overflow-hidden">
+        <CardHeader className="border-b border-border/80 bg-muted/20">
           <div className="flex items-center justify-between">
             <CardTitle className="text-2xl">Employees</CardTitle>
             {!isLoading && (

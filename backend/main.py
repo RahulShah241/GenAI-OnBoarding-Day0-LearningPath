@@ -25,6 +25,7 @@ import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import List, Optional
+import time
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, status, Query
@@ -450,24 +451,6 @@ def get_project(
     return project
 
 
-@app.get(
-    "/projects/{project_id}/recommended-courses",
-    summary="Get LLM recommended skill courses for a project",
-    tags=["Projects"],
-)
-def get_project_recommended_courses(
-    project_id: str,
-    _current: TokenData = Depends(require_roles("HR", "ADMIN", "EMPLOYEE")),
-) -> dict:
-    project = get_project_by_id(project_id)
-    if not project:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
-
-    skills = [s["skill_name"] for s in project.get("required_skills", []) if isinstance(s, dict) and s.get("skill_name")]
-    courses = get_course_recommendations(skills)
-    return {"project_id": project_id, "skills": skills, "recommended_courses": courses}
-
-
 @app.post(
     "/project",
     status_code=status.HTTP_201_CREATED,
@@ -696,13 +679,31 @@ def get_recommended_courses(
             if not matched:
                 gap_skills.append(req)
 
+    t_start = time.perf_counter()
+    from services.cag_cache import get_cag_cache
+    cag = get_cag_cache()
+    cag_key_skills = sorted(s.strip().lower() for s in gap_skills if s.strip())
+    is_cached = cag.get("course_recs", cag_key_skills) is not None
+
     from services.course_recommender import get_course_recommendations
     courses = get_course_recommendations(gap_skills)
+    latency_ms = (time.perf_counter() - t_start) * 1000.0
+    source = "cag_cache_hit" if is_cached else "llm_generation"
+
+    from services.realtime_evaluator import evaluate_course_recommendations_realtime
+    evaluation = evaluate_course_recommendations_realtime(
+        project_data=project,
+        gap_skills=gap_skills,
+        courses=courses,
+        source=source,
+        latency_ms=latency_ms,
+    )
 
     return {
         "project_id": project_id,
         "gap_skills": gap_skills,
         "recommended_courses": courses,
+        "evaluation": evaluation,
     }
 
 
@@ -731,8 +732,22 @@ def get_tutor_learning_path(
     if prof and isinstance(prof.get("merged_skills"), list):
         emp_skills = prof["merged_skills"]
 
+    t_start = time.perf_counter()
     path_data = generate_learning_path(project, emp_skills)
+    latency_ms = (time.perf_counter() - t_start) * 1000.0
     path_data["project_id"] = project_id
+
+    source = "cag_cache_hit" if path_data.get("cag_cached") else "llm_generation"
+
+    from services.realtime_evaluator import evaluate_learning_path_realtime
+    evaluation = evaluate_learning_path_realtime(
+        project_data=project,
+        employee_skills=emp_skills,
+        learning_path=path_data,
+        source=source,
+        latency_ms=latency_ms,
+    )
+    path_data["evaluation"] = evaluation
     return path_data
 
 

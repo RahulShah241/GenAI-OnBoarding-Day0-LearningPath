@@ -14,11 +14,11 @@ export function DashboardCard({ title, description, icon: Icon, onClick }: Dashb
     <Card
       className={cn(
         "group cursor-pointer h-full",
-        "bg-card border-2 border-border",
-        "shadow-dashboard-card hover:shadow-dashboard-card-hover",
+        "bg-card/75 backdrop-blur-md border border-cyan-500/20",
+        "shadow-[0_4px_25px_-5px_rgba(14,165,233,0.12)] hover:shadow-[0_0_35px_-5px_rgba(56,189,248,0.3)]",
         "transition-all duration-300 ease-out",
-        "hover:scale-[1.02] hover:border-primary/40",
-        "hover:bg-dashboard-card-hover"
+        "hover:scale-[1.02] hover:border-cyan-400/50",
+        "hover:bg-card/90"
       )}
       onClick={onClick}
     >
@@ -26,16 +26,17 @@ export function DashboardCard({ title, description, icon: Icon, onClick }: Dashb
         <div
           className={cn(
             "w-20 h-20 rounded-2xl flex items-center justify-center",
-            "bg-dashboard-icon-bg border-2 border-primary/20",
+            "bg-cyan-500/10 border border-cyan-400/30",
+            "shadow-[0_0_20px_rgba(56,189,248,0.2)]",
             "transition-all duration-300 ease-out",
-            "group-hover:scale-110 group-hover:rotate-3 group-hover:border-primary/40"
+            "group-hover:scale-110 group-hover:rotate-3 group-hover:border-cyan-400/60 group-hover:shadow-[0_0_30px_rgba(56,189,248,0.4)]"
           )}
         >
-          <Icon className="w-10 h-10 text-dashboard-icon-color transition-colors duration-300" />
+          <Icon className="w-10 h-10 text-cyan-400 transition-colors duration-300" />
         </div>
 
         <div className="text-center space-y-2">
-          <h3 className="text-xl font-semibold text-foreground tracking-tight">
+          <h3 className="text-xl font-bold text-foreground tracking-tight group-hover:text-cyan-300 transition-colors">
             {title}
           </h3>
           <p className="text-sm text-muted-foreground">{description}</p>

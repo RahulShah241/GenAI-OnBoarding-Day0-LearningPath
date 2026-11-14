@@ -11,7 +11,7 @@ export function ProjectCard({ project, onClick }: Props) {
   return (
     <Card
       onClick={onClick}
-      className="cursor-pointer border-2 border-border hover:border-primary/40 hover:shadow-lg transition-all duration-200"
+      className="cursor-pointer border border-cyan-500/20 bg-card/75 backdrop-blur-md hover:border-cyan-400/50 hover:shadow-[0_0_25px_-5px_rgba(14,165,233,0.25)] transition-all duration-300 rounded-2xl"
     >
       <CardContent className="p-5">
         <h3 className="text-lg font-semibold text-foreground">

@@ -179,7 +179,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 p-5 rounded-lg border-2 border-border bg-card">
+    <div className="mb-6 p-5 rounded-2xl border border-cyan-500/20 bg-card/75 backdrop-blur-md shadow-sm">
       <h2 className="text-lg font-semibold mb-3 text-foreground">{title}</h2>
       {children}
     </div>
